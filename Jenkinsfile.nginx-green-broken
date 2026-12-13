@@ -1,0 +1,22 @@
+pipeline {
+    agent any
+
+    environment {
+        KUBECONFIG = '/var/jenkins_home/.kube/config'
+        NAMESPACE = 'sample-apps'
+    }
+
+    stages {
+        stage('Check cluster access') {
+            steps {
+                sh 'kubectl auth can-i patch deployments -n "$NAMESPACE"'
+            }
+        }
+        stage('Deploy nginx green') {
+            steps {
+                // Intentional error for pipeline troubleshooting: the manifest has no apiVersion.
+                sh 'sed "/^apiVersion:/d" apps/nginx-green/deployment.yaml | kubectl apply -f -'
+            }
+        }
+    }
+}

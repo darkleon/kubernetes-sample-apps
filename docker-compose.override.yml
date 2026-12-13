@@ -1,0 +1,4 @@
+services:
+  jenkins:
+    volumes:
+      - /home/dark/projects/kubernetes-sample-apps/jenkins/kubeconfig:/var/jenkins_home/.kube/config:ro

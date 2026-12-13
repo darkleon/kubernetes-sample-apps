@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    environment {
+        KUBECONFIG = '/var/jenkins_home/.kube/config'
+        NAMESPACE = 'sample-apps'
+        APP_NAME = 'nginx-blue'
+    }
+
+    stages {
+        stage('Check cluster access') {
+            steps {
+                sh 'kubectl auth can-i patch deployments -n "$NAMESPACE"'
+            }
+        }
+        stage('Deploy nginx blue') {
+            steps {
+                sh 'kubectl apply -f apps/nginx-blue/deployment.yaml'
+                sh 'kubectl rollout status deployment/"$APP_NAME" -n "$NAMESPACE" --timeout=180s'
+            }
+        }
+        stage('Verify service') {
+            steps {
+                sh 'kubectl get deployment,service -n "$NAMESPACE" -l app.kubernetes.io/instance=blue'
+            }
+        }
+    }
+}
