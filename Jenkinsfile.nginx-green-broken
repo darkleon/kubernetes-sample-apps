@@ -14,8 +14,7 @@ pipeline {
         }
         stage('Deploy nginx green') {
             steps {
-                // Intentional error for pipeline troubleshooting: the manifest has no apiVersion.
-                sh 'sed "/^apiVersion:/d" apps/nginx-green/deployment.yaml | kubectl apply -f -'
+                sh 'kubectl apply -f apps/nginx-green/deployment.yaml'
             }
         }
     }
